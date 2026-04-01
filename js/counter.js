@@ -2,51 +2,50 @@
 document.addEventListener('DOMContentLoaded', () => {
     const counters = document.querySelectorAll('.counter-val');
     
-    // Intersection Observer to trigger counting
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.5
-    };
+    // Verificação de segurança caso CDN do GSAP falhe
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseFloat(el.getAttribute('data-target'));
+                    el.innerText = target % 1 !== 0 ? target.toFixed(1).replace('.', ',') : target;
+                    obs.unobserve(el);
+                }
+            });
+        });
+        counters.forEach(counter => observer.observe(counter));
+        return;
+    }
 
-    const countUp = (el) => {
-        const target = parseFloat(el.getAttribute('data-target'));
-        const duration = 2000; // 2 seconds
-        const frameRate = 1000 / 60;
-        const totalFrames = Math.round(duration / frameRate);
-        let frame = 0;
+    gsap.registerPlugin(ScrollTrigger);
 
+    counters.forEach(counter => {
+        const targetStr = counter.getAttribute('data-target');
+        const target = parseFloat(targetStr);
         const isDecimal = target % 1 !== 0;
+        
+        // Inicia visualmente limpo
+        counter.innerHTML = "0";
 
-        const counterInterval = setInterval(() => {
-            frame++;
-            const progress = frame / totalFrames;
-            // Easing simples de easeOut
-            const easeProgress = 1 - Math.pow(1 - progress, 3);
-            const current = target * easeProgress;
+        const obj = { val: 0 };
 
-            if (isDecimal) {
-                el.innerText = current.toFixed(1).replace('.', ',');
-            } else {
-                el.innerText = Math.round(current);
-            }
-
-            if (frame >= totalFrames) {
-                clearInterval(counterInterval);
-                if(isDecimal) el.innerText = target.toFixed(1).replace('.', ',');
-                else el.innerText = target;
-            }
-        }, frameRate);
-    };
-
-    const observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                countUp(entry.target);
-                obs.unobserve(entry.target); // Only animate once
+        gsap.to(obj, {
+            val: target,
+            duration: 2.5,
+            ease: "circ.out",
+            scrollTrigger: {
+                trigger: counter,
+                start: "top 95%", // Ativa quando o contador entra 5% na tela
+                once: true
+            },
+            onUpdate: () => {
+                if (isDecimal) {
+                    counter.innerHTML = obj.val.toFixed(1).replace('.', ',');
+                } else {
+                    counter.innerHTML = Math.round(obj.val);
+                }
             }
         });
-    }, observerOptions);
-
-    counters.forEach(counter => observer.observe(counter));
+    });
 });
