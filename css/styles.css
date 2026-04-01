@@ -1,0 +1,30 @@
+:root {
+  --color-primary: #1B3A2D;
+  --color-secondary: #2ECC71;
+  --color-accent: #F39C12;
+  --color-bg-light: #FAFAF5;
+  --color-bg-dark: #1A1A2E;
+  --color-text-primary: #1C1C1C;
+  --color-text-secondary: #6B7280;
+  --color-success: #10B981;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--color-bg-light);
+  color: var(--color-text-primary);
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Clash Display', sans-serif;
+}
+
+.font-mono {
+  font-family: 'Space Mono', monospace;
+}
+
+.text-shadow {
+  text-shadow: 0px 2px 4px rgba(0,0,0,0.5);
+}
